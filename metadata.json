@@ -1,0 +1,6 @@
+{
+  "name": "小猪佩奇：欢乐大聚餐",
+  "description": "面向客厅大屏的多人 HTML5 + MoveNet 体感派对游戏，支持挥手变脸选角、洗餐盘、切水果、放烟花与 AR 大合影导出。",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
