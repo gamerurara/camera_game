@@ -31,7 +31,7 @@ export const BootScreen: React.FC<BootScreenProps> = ({
           小猪佩奇：欢乐大聚餐
         </h1>
         <p className="text-base sm:text-lg font-bold text-slate-600 mt-2 max-w-2xl mx-auto">
-          最多 4 人同屏站位，挥手扫脸趣味变身，一起洗餐盘、切水果、放烟花并拍摄 AR 合影！
+          最多 4 人同屏站位，挥手扫脸趣味变身，畅玩洗餐盘、摊煎饼、切水果、干饭、跳泥坑、放烟花 6 大派对关卡！
         </p>
 
         {/* Character Showcase Strip */}

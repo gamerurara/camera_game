@@ -1,6 +1,11 @@
 import React from 'react';
 import { Trophy } from 'lucide-react';
-import { CHARACTERS, LANE_THEMES, MINIGAME_META } from '../constants/characters';
+import {
+  CHARACTERS,
+  LANE_THEMES,
+  MINIGAME_META,
+  MINIGAME_SEQUENCE,
+} from '../constants/characters';
 import { CharacterAvatarSVG } from '../graphics/CharacterAvatarSVG';
 import { useGameStore } from '../store/useGameStore';
 import { computeDuplicateBowFlags } from '../engine/PhotoBoothExporter';
@@ -28,7 +33,7 @@ export const RoundRankingOverlay: React.FC = () => {
     'from-emerald-200 to-emerald-300 border-emerald-400',
   ];
 
-  const isLastRound = minigameIndex >= 2;
+  const isLastRound = minigameIndex >= MINIGAME_SEQUENCE.length - 1;
 
   return (
     <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-gradient-to-b from-[#72C8FA]/95 via-[#B6E6FF]/95 to-[#7CD66B]/95 p-6">

@@ -78,6 +78,7 @@ export interface MouseSimInput {
   normY: number; // [0, 1]
   isLeftDown: boolean;
   isRightDown: boolean;
+  isSpaceDown?: boolean;
 }
 
 /**
@@ -302,7 +303,8 @@ export class MoveNetService {
   simulateFromMouse(
     input: MouseSimInput,
     phase: string,
-    lockedLanes: boolean[]
+    lockedLanes: boolean[],
+    minigameId?: string
   ): LanePoseFrame[] {
     const frames: LanePoseFrame[] = [
       createEmptyLaneFrame(0),
@@ -328,11 +330,18 @@ export class MoveNetService {
       }
 
       const laneCenterX = laneId * 0.25 + 0.125;
-      const shoulderY = 0.48;
+      const isJumpingSim =
+        isMouseTarget &&
+        phase === 'MINIGAME_PLAYING' &&
+        minigameId === 'MG5_JUMP_MUD' &&
+        (input.isLeftDown || Boolean(input.isSpaceDown) || input.normY < 0.36);
+
+      const jumpShift = isJumpingSim ? -0.095 : 0;
+      const shoulderY = 0.48 + jumpShift;
       const shoulderWidth = 0.115;
       const torsoLen = 0.23;
       const faceX = laneCenterX;
-      const faceY = shoulderY - torsoLen * 0.38; // ~0.39
+      const faceY = shoulderY - torsoLen * 0.38;
 
       // Mirrored screen convention:
       // Player facing camera => physical RIGHT shoulder appears on viewer's LEFT (smaller X),

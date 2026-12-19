@@ -9,8 +9,11 @@ import { RoundRankingOverlay } from './components/RoundRankingOverlay';
 import { TutorialOverlay } from './components/TutorialOverlay';
 import { CHARACTERS, LANE_THEMES } from './constants/characters';
 import { CutFruitEngine } from './engine/CutFruitEngine';
+import { EatDinnerEngine } from './engine/EatDinnerEngine';
 import { FireworksEngine } from './engine/FireworksEngine';
+import { JumpMudEngine } from './engine/JumpMudEngine';
 import { LobbyCanvasEngine } from './engine/LobbyCanvasEngine';
+import { MakePancakeEngine } from './engine/MakePancakeEngine';
 import {
   captureCompositePhoto,
   computeDuplicateBowFlags,
@@ -29,9 +32,21 @@ const MAX_BACKING_W = 7680; // Native 8K ceiling
 const MAX_BACKING_H = 4320;
 
 function bgmForMinigame(id: MinigameId): BgmTrack {
-  if (id === 'MG1_WASH_DISHES') return 'wash';
-  if (id === 'MG3_CUT_FRUIT') return 'fruit';
-  return 'fireworks';
+  switch (id) {
+    case 'MG1_WASH_DISHES':
+      return 'wash';
+    case 'MG2_MAKE_PANCAKE':
+      return 'pancake';
+    case 'MG3_CUT_FRUIT':
+      return 'fruit';
+    case 'MG4_EAT_DINNER':
+      return 'dinner';
+    case 'MG5_JUMP_MUD':
+      return 'mud';
+    case 'MG6_FIREWORKS':
+    default:
+      return 'fireworks';
+  }
 }
 
 export default function App() {
@@ -60,7 +75,10 @@ export default function App() {
   const detectorRef = useRef<ActionDetector>(new ActionDetector());
   const lobbyEngineRef = useRef<LobbyCanvasEngine>(new LobbyCanvasEngine());
   const washEngineRef = useRef<WashDishesEngine>(new WashDishesEngine());
+  const pancakeEngineRef = useRef<MakePancakeEngine>(new MakePancakeEngine());
   const fruitEngineRef = useRef<CutFruitEngine>(new CutFruitEngine());
+  const eatEngineRef = useRef<EatDinnerEngine>(new EatDinnerEngine());
+  const mudEngineRef = useRef<JumpMudEngine>(new JumpMudEngine());
   const fireworksEngineRef = useRef<FireworksEngine>(new FireworksEngine());
 
   const latestFramesRef = useRef<LanePoseFrame[]>([
@@ -80,6 +98,7 @@ export default function App() {
     normY: 0.55,
     isLeftDown: false,
     isRightDown: false,
+    isSpaceDown: false,
   });
 
   // Dynamic 1080p / 4K / 8K responsive scaling + native HiDPI Canvas backing store
@@ -199,7 +218,10 @@ export default function App() {
     } else if (phase === 'MINIGAME_TUTORIAL') {
       detectorRef.current.resetAll();
       if (currentMinigame === 'MG1_WASH_DISHES') washEngineRef.current.reset();
+      if (currentMinigame === 'MG2_MAKE_PANCAKE') pancakeEngineRef.current.reset();
       if (currentMinigame === 'MG3_CUT_FRUIT') fruitEngineRef.current.reset();
+      if (currentMinigame === 'MG4_EAT_DINNER') eatEngineRef.current.reset();
+      if (currentMinigame === 'MG5_JUMP_MUD') mudEngineRef.current.reset();
       if (currentMinigame === 'MG6_FIREWORKS') fireworksEngineRef.current.reset();
       soundEngine.startBgm(bgmForMinigame(currentMinigame));
     } else if (phase === 'MINIGAME_PLAYING') {
@@ -254,19 +276,34 @@ export default function App() {
       if (e.button === 0) mouseInputRef.current.isLeftDown = false;
       if (e.button === 2) mouseInputRef.current.isRightDown = false;
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code === 'Space') {
+        mouseInputRef.current.isSpaceDown = true;
+      }
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.code === 'Space') {
+        mouseInputRef.current.isSpaceDown = false;
+      }
+    };
     const onBlur = () => {
       mouseInputRef.current.isLeftDown = false;
       mouseInputRef.current.isRightDown = false;
+      mouseInputRef.current.isSpaceDown = false;
     };
 
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
     window.addEventListener('blur', onBlur);
     return () => {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
     };
   }, []);
@@ -291,7 +328,8 @@ export default function App() {
         latestFramesRef.current = moveNetRef.current.simulateFromMouse(
           mouseInputRef.current,
           store.phase,
-          lockedFlags
+          lockedFlags,
+          store.currentMinigame
         );
       } else if (
         hasLiveVideo &&
@@ -409,10 +447,41 @@ export default function App() {
             store.players,
             onScore
           );
+        } else if (store.currentMinigame === 'MG2_MAKE_PANCAKE') {
+          pancakeEngineRef.current.update(
+            dt,
+            store.timerSec,
+            STAGE_W,
+            STAGE_H,
+            frames,
+            snapshots,
+            store.players,
+            onScore
+          );
         } else if (store.currentMinigame === 'MG3_CUT_FRUIT') {
           fruitEngineRef.current.update(
             dt,
             nowSec,
+            STAGE_W,
+            STAGE_H,
+            frames,
+            snapshots,
+            store.players,
+            onScore
+          );
+        } else if (store.currentMinigame === 'MG4_EAT_DINNER') {
+          eatEngineRef.current.update(
+            dt,
+            STAGE_W,
+            STAGE_H,
+            frames,
+            snapshots,
+            store.players,
+            onScore
+          );
+        } else if (store.currentMinigame === 'MG5_JUMP_MUD') {
+          mudEngineRef.current.update(
+            dt,
             STAGE_W,
             STAGE_H,
             frames,
@@ -495,6 +564,17 @@ export default function App() {
             frames,
             latestState.players
           );
+        } else if (latestState.currentMinigame === 'MG2_MAKE_PANCAKE') {
+          pancakeEngineRef.current.render(
+            ctx,
+            STAGE_W,
+            STAGE_H,
+            nowSec,
+            latestState.phase === 'MINIGAME_TUTORIAL' ? 30 : latestState.timerSec,
+            hasLiveVideo,
+            frames,
+            latestState.players
+          );
         } else if (latestState.currentMinigame === 'MG3_CUT_FRUIT') {
           fruitEngineRef.current.render(
             ctx,
@@ -504,6 +584,32 @@ export default function App() {
             hasLiveVideo,
             frames,
             latestState.players
+          );
+        } else if (latestState.currentMinigame === 'MG4_EAT_DINNER') {
+          const dupBows = computeDuplicateBowFlags(latestState.players);
+          eatEngineRef.current.render(
+            ctx,
+            STAGE_W,
+            STAGE_H,
+            nowSec,
+            hasLiveVideo,
+            frames,
+            snapshots,
+            latestState.players,
+            dupBows
+          );
+        } else if (latestState.currentMinigame === 'MG5_JUMP_MUD') {
+          const dupBows = computeDuplicateBowFlags(latestState.players);
+          mudEngineRef.current.render(
+            ctx,
+            STAGE_W,
+            STAGE_H,
+            nowSec,
+            hasLiveVideo,
+            latestState.mouseSimMode,
+            snapshots,
+            latestState.players,
+            dupBows
           );
         } else if (latestState.currentMinigame === 'MG6_FIREWORKS') {
           fireworksEngineRef.current.render(
@@ -543,10 +649,13 @@ export default function App() {
   }, [captureFinalPhotoNow]);
 
   const showLiveVideo = !mouseSimMode && cameraStatus === 'ready';
+  const isEatDinnerCamera =
+    (phase === 'MINIGAME_PLAYING' || phase === 'MINIGAME_TUTORIAL') &&
+    currentMinigame === 'MG4_EAT_DINNER';
   const videoOpacityClass =
     !showLiveVideo
       ? 'opacity-0'
-      : phase === 'LOBBY_ROLE_SELECT' || phase === 'FINALE_PHOTOBOOTH'
+      : phase === 'LOBBY_ROLE_SELECT' || phase === 'FINALE_PHOTOBOOTH' || isEatDinnerCamera
       ? 'opacity-100'
       : phase === 'MINIGAME_PLAYING' || phase === 'MINIGAME_TUTORIAL'
       ? 'opacity-15'

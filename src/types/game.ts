@@ -21,7 +21,13 @@ export type GamePhase =
   | 'FINALE_PHOTOBOOTH'
   | 'FINAL_VICTORY';
 
-export type MinigameId = 'MG1_WASH_DISHES' | 'MG3_CUT_FRUIT' | 'MG6_FIREWORKS';
+export type MinigameId =
+  | 'MG1_WASH_DISHES'
+  | 'MG2_MAKE_PANCAKE'
+  | 'MG3_CUT_FRUIT'
+  | 'MG4_EAT_DINNER'
+  | 'MG5_JUMP_MUD'
+  | 'MG6_FIREWORKS';
 
 export interface Keypoint2D {
   x: number; // Mirrored normalized [0, 1]

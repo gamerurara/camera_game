@@ -3,12 +3,21 @@ import { CharacterId, LanePoseFrame } from '../types/game';
 import { LaneDetectorSnapshot } from '../vision/ActionDetector';
 import { customCharacterAssets } from './CustomCharacterAssets';
 
-export type SceneTheme = 'lobby' | 'kitchen' | 'fruit' | 'night' | 'podium';
+export type SceneTheme =
+  | 'lobby'
+  | 'kitchen'
+  | 'fruit'
+  | 'dining'
+  | 'mudyard'
+  | 'night'
+  | 'podium';
 
 const SCENE_IMAGE_URLS: Record<SceneTheme, string> = {
   lobby: '/src/assets/images/bg_storybook_hill_1797677251317.jpg',
   kitchen: '/src/assets/images/bg_storybook_kitchen_1797677255765.jpg',
   fruit: '/src/assets/images/bg_storybook_picnic_1797677251223.jpg',
+  dining: '/src/assets/images/bg_storybook_dining_1797679662895.jpg',
+  mudyard: '/src/assets/images/bg_storybook_mudyard_1797679664070.jpg',
   night: '/src/assets/images/bg_storybook_night_1797677252953.jpg',
   podium: '/src/assets/images/bg_storybook_hill_1797677251317.jpg',
 };
@@ -33,9 +42,9 @@ function getSceneImage(scene: SceneTheme): HTMLImageElement | null {
   return imageLoaded[scene] ? imageCache[scene]! : null;
 }
 
-// Pre-warm all 4 high-resolution storybook scene backdrops at boot
+// Pre-warm all 6 high-resolution storybook scene backdrops at boot
 if (typeof window !== 'undefined') {
-  (['lobby', 'kitchen', 'fruit', 'night'] as SceneTheme[]).forEach((s) => {
+  (['lobby', 'kitchen', 'fruit', 'dining', 'mudyard', 'night'] as SceneTheme[]).forEach((s) => {
     getSceneImage(s);
   });
 }

@@ -2,7 +2,10 @@ export type BgmTrack =
   | 'none'
   | 'lobby'
   | 'wash'
+  | 'pancake'
   | 'fruit'
+  | 'dinner'
+  | 'mud'
   | 'fireworks'
   | 'victory';
 
@@ -71,6 +74,25 @@ const TRACKS: Record<
       { lead: 523.25, harmony: 659.25, bass: 261.63, dur: 1.0 },
     ],
   },
+  // MG2 Make Pancake — Cheerful kitchen whisking & flipping bounce
+  pancake: {
+    bpm: 146,
+    instrument: 'glock',
+    notes: [
+      { lead: 587.33, harmony: 440.0, bass: 293.66, dur: 0.5 },
+      { lead: 739.99, dur: 0.5 },
+      { lead: 880.0, harmony: 587.33, bass: 220.0, dur: 0.5 },
+      { lead: 987.77, dur: 0.5 },
+      { lead: 880.0, harmony: 659.25, bass: 293.66, dur: 0.5 },
+      { lead: 739.99, dur: 0.5 },
+      { lead: 587.33, harmony: 440.0, bass: 220.0, dur: 1.0 },
+      { lead: 659.25, harmony: 493.88, bass: 196.0, dur: 0.5 },
+      { lead: 783.99, dur: 0.5 },
+      { lead: 880.0, harmony: 587.33, bass: 220.0, dur: 0.5 },
+      { lead: 739.99, dur: 0.5 },
+      { lead: 587.33, harmony: 440.0, bass: 293.66, dur: 1.0 },
+    ],
+  },
   // MG3 Picnic Fruit Slice — Peppy sunny garden polka-accordion bounce
   fruit: {
     bpm: 152,
@@ -90,6 +112,39 @@ const TRACKS: Record<
       { lead: 783.99, harmony: 523.25, bass: 261.63, dur: 0.5 }, // G5
       { lead: 1046.5, dur: 0.5 },                                // C6
       { lead: 698.46, harmony: 523.25, bass: 174.61, dur: 1.0 }, // F5
+    ],
+  },
+  // MG4 Eat Dinner — Cozy Italian trattoria accordion feast waltz
+  dinner: {
+    bpm: 140,
+    instrument: 'accordion',
+    notes: [
+      { lead: 659.25, harmony: 523.25, bass: 261.63, dur: 0.5 },
+      { lead: 783.99, dur: 0.5 },
+      { lead: 880.0, harmony: 659.25, bass: 220.0, dur: 0.5 },
+      { lead: 783.99, dur: 0.5 },
+      { lead: 698.46, harmony: 523.25, bass: 174.61, dur: 0.5 },
+      { lead: 659.25, dur: 0.5 },
+      { lead: 587.33, harmony: 493.88, bass: 196.0, dur: 1.0 },
+      { lead: 659.25, harmony: 523.25, bass: 261.63, dur: 0.5 },
+      { lead: 587.33, dur: 0.5 },
+      { lead: 523.25, harmony: 392.0, bass: 261.63, dur: 0.5 },
+      { lead: 0, dur: 0.5, snort: true },
+    ],
+  },
+  // MG5 Jump Mud — Super bouncy muddy-puddle skip-hop rhythm!
+  mud: {
+    bpm: 156,
+    instrument: 'marimba',
+    notes: [
+      { lead: 523.25, harmony: 392.0, bass: 196.0, dur: 0.5 },
+      { lead: 783.99, dur: 0.5 },
+      { lead: 659.25, harmony: 523.25, bass: 261.63, dur: 0.5 },
+      { lead: 1046.5, dur: 0.5 },
+      { lead: 880.0, harmony: 698.46, bass: 174.61, dur: 0.5 },
+      { lead: 698.46, dur: 0.5 },
+      { lead: 783.99, harmony: 587.33, bass: 196.0, dur: 0.5 },
+      { lead: 0, dur: 0.5, snort: true },
     ],
   },
   // MG6 Night Fireworks — Magical starry celesta & glockenspiel waltz-sparkle
@@ -137,7 +192,10 @@ const TRACKS: Record<
 const OPTIONAL_CUSTOM_MP3: Record<Exclude<BgmTrack, 'none'>, string> = {
   lobby: '/assets/audio/bgm_lobby.mp3',
   wash: '/assets/audio/bgm_wash.mp3',
+  pancake: '/assets/audio/bgm_pancake.mp3',
   fruit: '/assets/audio/bgm_fruit.mp3',
+  dinner: '/assets/audio/bgm_dinner.mp3',
+  mud: '/assets/audio/bgm_mud.mp3',
   fireworks: '/assets/audio/bgm_fireworks.mp3',
   victory: '/assets/audio/bgm_victory.mp3',
 };
@@ -723,6 +781,126 @@ class SoundEngine {
       osc.start(t);
       osc.stop(t + 0.58);
     });
+  }
+
+  /** sfx_pan_whoosh: Crisp upward flip swoosh for Make Pancake */
+  playPanWhoosh(): void {
+    if (this.muted) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(240, now);
+    osc.frequency.exponentialRampToValueAtTime(840, now + 0.22);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.28, now + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+    osc.connect(g);
+    g.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 0.26);
+  }
+
+  /** sfx_splat_ceiling: Hilarious cartoon slap when Daddy Pig flips pancake onto ceiling! */
+  playSplatCeiling(): void {
+    if (this.muted) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    const now = ctx.currentTime;
+
+    const len = Math.floor(ctx.sampleRate * 0.14);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(950, now);
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.45, now);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    noise.connect(lp);
+    lp.connect(ng);
+    ng.connect(this.sfxGain);
+    noise.start(now);
+
+    const boing = ctx.createOscillator();
+    const bg = ctx.createGain();
+    boing.type = 'triangle';
+    boing.frequency.setValueAtTime(140, now);
+    boing.frequency.exponentialRampToValueAtTime(380, now + 0.12);
+    boing.frequency.exponentialRampToValueAtTime(210, now + 0.28);
+    bg.gain.setValueAtTime(0.26, now);
+    bg.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+    boing.connect(bg);
+    bg.connect(this.sfxGain);
+    boing.start(now);
+    boing.stop(now + 0.32);
+  }
+
+  /** sfx_munch_yummy: Cute cartoon double crunch + happy chime for Eat Dinner */
+  playMunchYummy(): void {
+    if (this.muted) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    const now = ctx.currentTime;
+    [0, 0.09].forEach((offset, idx) => {
+      const t = now + offset;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(idx === 0 ? 340 : 480, t);
+      osc.frequency.exponentialRampToValueAtTime(idx === 0 ? 640 : 860, t + 0.065);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.28, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+      osc.connect(g);
+      g.connect(this.sfxGain!);
+      osc.start(t);
+      osc.stop(t + 0.09);
+    });
+  }
+
+  /** sfx_mud_squelch: Playful muddy-puddle splash + boing (extra sparkle for golden puddle!) */
+  playMudSquelch(isGold = false): void {
+    if (this.muted) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    const now = ctx.currentTime;
+
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(160, now);
+    osc.frequency.exponentialRampToValueAtTime(isGold ? 720 : 420, now + 0.12);
+    osc.frequency.exponentialRampToValueAtTime(130, now + 0.22);
+    g.gain.setValueAtTime(0.32, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+    osc.connect(g);
+    g.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 0.25);
+
+    if (isGold) {
+      [880, 1174.66, 1567.98].forEach((f, idx) => {
+        const t = now + 0.04 + idx * 0.045;
+        const ch = ctx.createOscillator();
+        const cg = ctx.createGain();
+        ch.type = 'sine';
+        ch.frequency.setValueAtTime(f, t);
+        cg.gain.setValueAtTime(0.2, t);
+        cg.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        ch.connect(cg);
+        cg.connect(this.sfxGain!);
+        ch.start(t);
+        ch.stop(t + 0.24);
+      });
+    }
   }
 }
 

@@ -38,10 +38,15 @@ export interface LaneDetectorSnapshot {
   fireworkArmedLeft: boolean;
   fireworkArmedRight: boolean;
   fireworkLit: boolean;
-  // Spec completeness for MG2/MG4/MG5 extensions
+  // Spec completeness for MG2/MG4/MG5
   jumpTriggered: boolean;
+  jumpLift: number; // 0..1 visual upward jump displacement
   eatTriggered: boolean;
+  eatReadyLeft: boolean;
+  eatReadyRight: boolean;
   flipImpulse: number;
+  flipTriggered: boolean;
+  ceilingSplatTriggered: boolean;
   calibration: HeightCalibration;
 }
 
@@ -63,6 +68,7 @@ interface InternalLaneState {
   jumpCooldown: number;
   // Pancake flip rolling wrist Y history (0.25s window)
   wristYHistory: Array<{ t: number; y: number }>;
+  flipCooldown: number;
 }
 
 function createInternalState(): InternalLaneState {
@@ -80,6 +86,7 @@ function createInternalState(): InternalLaneState {
     hipHistory: [],
     jumpCooldown: 0,
     wristYHistory: [],
+    flipCooldown: 0,
   };
 }
 
@@ -171,6 +178,7 @@ export class ActionDetector {
     st.faceSwipeCooldown = Math.max(0, st.faceSwipeCooldown - safeDt);
     st.fireworkCooldown = Math.max(0, st.fireworkCooldown - safeDt);
     st.jumpCooldown = Math.max(0, st.jumpCooldown - safeDt);
+    st.flipCooldown = Math.max(0, st.flipCooldown - safeDt);
 
     const shoulderY = (frame.lShoulder.y + frame.rShoulder.y) / 2;
     const hipY = (frame.lHip.y + frame.rHip.y) / 2;
@@ -237,8 +245,13 @@ export class ActionDetector {
         fireworkArmedRight: false,
         fireworkLit: false,
         jumpTriggered: false,
+        jumpLift: 0,
         eatTriggered: false,
+        eatReadyLeft: false,
+        eatReadyRight: false,
         flipImpulse: 0,
+        flipTriggered: false,
+        ceilingSplatTriggered: false,
         calibration,
       };
     }
@@ -411,7 +424,7 @@ export class ActionDetector {
     }
 
     // -------------------------------------------------------------------------
-    // 6. Spec completeness: ACT_JUMP, ACT_EAT_FOOD, ACT_STIR_AND_FLIP
+    // 6. Spec MG5 ACT_JUMP, MG4 ACT_EAT_FOOD, MG2 ACT_STIR_AND_FLIP
     // -------------------------------------------------------------------------
     st.hipHistory.push({ t: nowSec, y: hipY });
     while (st.hipHistory.length > 0 && nowSec - st.hipHistory[0].t > 2.0) {
@@ -420,43 +433,61 @@ export class ActionDetector {
     const hipAvgY =
       st.hipHistory.reduce((acc, item) => acc + item.y, 0) /
       Math.max(1, st.hipHistory.length);
+    const jumpThreshold = frame.torsoLen * 0.18;
+    const rawLift = Math.max(0, (hipAvgY - hipY) / Math.max(0.05, frame.torsoLen * 0.35));
+    const jumpLift = Math.min(1, rawLift);
+
     let jumpTriggered = false;
-    if (st.jumpCooldown <= 0 && hipY < hipAvgY - frame.torsoLen * 0.18) {
+    if (st.jumpCooldown <= 0 && hipY < hipAvgY - jumpThreshold) {
       jumpTriggered = true;
       st.jumpCooldown = 0.35;
     }
 
     let eatTriggered = false;
     if (rightWrist.active) {
-      if (frame.rWrist.y > shoulderY) st.rEatReady = true;
+      if (frame.rWrist.y > shoulderY + 0.04) st.rEatReady = true;
       else if (
         st.rEatReady &&
         Math.hypot(frame.rWrist.x - frame.faceCenter.x, frame.rWrist.y - frame.faceCenter.y) <
-          frame.torsoLen * 0.45
+          frame.torsoLen * 0.48
       ) {
         eatTriggered = true;
         st.rEatReady = false;
       }
     }
     if (leftWrist.active) {
-      if (frame.lWrist.y > shoulderY) st.lEatReady = true;
+      if (frame.lWrist.y > shoulderY + 0.04) st.lEatReady = true;
       else if (
         st.lEatReady &&
         Math.hypot(frame.lWrist.x - frame.faceCenter.x, frame.lWrist.y - frame.faceCenter.y) <
-          frame.torsoLen * 0.45
+          frame.torsoLen * 0.48
       ) {
         eatTriggered = true;
         st.lEatReady = false;
       }
     }
 
-    const avgWristY = (frame.lWrist.y + frame.rWrist.y) / 2;
+    const avgWristY =
+      leftWrist.active && rightWrist.active
+        ? (frame.lWrist.y + frame.rWrist.y) / 2
+        : rightWrist.active
+        ? frame.rWrist.y
+        : frame.lWrist.y;
     st.wristYHistory.push({ t: nowSec, y: avgWristY });
     while (st.wristYHistory.length > 0 && nowSec - st.wristYHistory[0].t > 0.25) {
       st.wristYHistory.shift();
     }
     const oldestWristY = st.wristYHistory[0]?.y ?? avgWristY;
     const flipImpulse = avgWristY - oldestWristY; // negative means strong upward flip
+
+    let flipTriggered = false;
+    let ceilingSplatTriggered = false;
+    if (st.flipCooldown <= 0 && flipImpulse < -0.16) {
+      flipTriggered = true;
+      ceilingSplatTriggered = flipImpulse < -0.32;
+      st.flipCooldown = 0.65;
+      st.wristYHistory = [];
+    }
 
     return {
       laneId: frame.laneId,
@@ -477,8 +508,13 @@ export class ActionDetector {
       fireworkArmedRight,
       fireworkLit,
       jumpTriggered,
+      jumpLift,
       eatTriggered,
+      eatReadyLeft: st.lEatReady,
+      eatReadyRight: st.rEatReady,
       flipImpulse,
+      flipTriggered,
+      ceilingSplatTriggered,
       calibration,
     };
   }
