@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useRef } from 'react';
-import { soundEngine } from './audio/SoundEngine';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { BgmTrack, soundEngine } from './audio/SoundEngine';
 import { BootScreen } from './components/BootScreen';
 import { DebugToolbar } from './components/DebugToolbar';
 import { FinalVictoryOverlay, PhotoBoothCountdownOverlay } from './components/FinaleOverlays';
@@ -19,18 +19,37 @@ import {
 import { WashDishesEngine } from './engine/WashDishesEngine';
 import { drawSkeletonDebug, drawStorybookBackground } from './graphics/CartoonRenderer';
 import { useGameStore } from './store/useGameStore';
-import { LaneId, LanePoseFrame } from './types/game';
+import { LaneId, LanePoseFrame, MinigameId } from './types/game';
 import { ActionDetector, LaneDetectorSnapshot } from './vision/ActionDetector';
 import { createEmptyLaneFrame, MouseSimInput, MoveNetService } from './vision/MoveNetService';
 
 const STAGE_W = 1920;
 const STAGE_H = 1080;
+const MAX_BACKING_W = 7680; // Native 8K ceiling
+const MAX_BACKING_H = 4320;
+
+function bgmForMinigame(id: MinigameId): BgmTrack {
+  if (id === 'MG1_WASH_DISHES') return 'wash';
+  if (id === 'MG3_CUT_FRUIT') return 'fruit';
+  return 'fireworks';
+}
 
 export default function App() {
   const phase = useGameStore((s) => s.phase);
   const currentMinigame = useGameStore((s) => s.currentMinigame);
   const mouseSimMode = useGameStore((s) => s.mouseSimMode);
   const cameraStatus = useGameStore((s) => s.cameraStatus);
+
+  // Proportional stage scale for 720p, 1080p, 4K (3840x2160), and 8K (7680x4320) screens
+  const [stageScale, setStageScale] = useState<number>(() =>
+    typeof window !== 'undefined'
+      ? Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H)
+      : 1
+  );
+  const [canvasBacking, setCanvasBacking] = useState<{ w: number; h: number }>({
+    w: STAGE_W,
+    h: STAGE_H,
+  });
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -63,6 +82,33 @@ export default function App() {
     isRightDown: false,
   });
 
+  // Dynamic 1080p / 4K / 8K responsive scaling + native HiDPI Canvas backing store
+  useEffect(() => {
+    const updateScale = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const nextScale = Math.min(vw / STAGE_W, vh / STAGE_H);
+      setStageScale(nextScale);
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 4);
+      const physicalW = Math.round(STAGE_W * nextScale * dpr);
+      const physicalH = Math.round(STAGE_H * nextScale * dpr);
+
+      // Keep minimum 1920x1080 crispness, scale natively up to 4K (3840x2160) & 8K (7680x4320)
+      const targetW = Math.min(MAX_BACKING_W, Math.max(STAGE_W, physicalW));
+      const targetH = Math.min(MAX_BACKING_H, Math.max(STAGE_H, physicalH));
+      setCanvasBacking((prev) =>
+        Math.abs(prev.w - targetW) > 16 || Math.abs(prev.h - targetH) > 16
+          ? { w: targetW, h: targetH }
+          : prev
+      );
+    };
+
+    updateScale();
+    window.addEventListener('resize', updateScale);
+    return () => window.removeEventListener('resize', updateScale);
+  }, []);
+
   // Start camera + initialize MoveNet MultiPose Lightning
   const startCameraAndMoveNet = useCallback(async () => {
     const store = useGameStore.getState();
@@ -84,8 +130,8 @@ export default function App() {
 
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
           facingMode: 'user',
         },
         audio: false,
@@ -121,7 +167,6 @@ export default function App() {
     useGameStore.getState().enterLobby(true);
   }, []);
 
-  // Capture photo right before transitioning out of FINALE_PHOTOBOOTH
   const captureFinalPhotoNow = useCallback((nowSec: number) => {
     if (photoCapturedForSessionRef.current) return;
     photoCapturedForSessionRef.current = true;
@@ -141,7 +186,7 @@ export default function App() {
     soundEngine.playCameraShutter();
   }, []);
 
-  // Phase side effects: reset engines, switch BGM tracks, play fanfare
+  // Phase side effects: reset engines, switch scene-matched BGM tracks, play fanfare
   useEffect(() => {
     lastBeepSecRef.current = -1;
     allLockedDelayRef.current = null;
@@ -156,10 +201,10 @@ export default function App() {
       if (currentMinigame === 'MG1_WASH_DISHES') washEngineRef.current.reset();
       if (currentMinigame === 'MG3_CUT_FRUIT') fruitEngineRef.current.reset();
       if (currentMinigame === 'MG6_FIREWORKS') fireworksEngineRef.current.reset();
-      soundEngine.startBgm('minigame');
+      soundEngine.startBgm(bgmForMinigame(currentMinigame));
     } else if (phase === 'MINIGAME_PLAYING') {
       soundEngine.playCountdownBeep(true);
-      soundEngine.startBgm('minigame');
+      soundEngine.startBgm(bgmForMinigame(currentMinigame));
     } else if (phase === 'ROUND_RANKING') {
       soundEngine.playVictoryFanfare();
       soundEngine.startBgm('victory');
@@ -167,7 +212,6 @@ export default function App() {
       photoCapturedForSessionRef.current = false;
       soundEngine.startBgm('victory');
     } else if (phase === 'FINAL_VICTORY') {
-      // Ensure photo is captured even if user clicked "Skip Phase" during photobooth
       captureFinalPhotoNow(performance.now() / 1000);
       soundEngine.playVictoryFanfare();
       soundEngine.startBgm('victory');
@@ -176,7 +220,6 @@ export default function App() {
     }
   }, [phase, currentMinigame, captureFinalPhotoNow]);
 
-  // Cleanup camera stream, detector, and audio on unmount
   useEffect(() => {
     const moveNet = moveNetRef.current;
     return () => {
@@ -186,7 +229,7 @@ export default function App() {
     };
   }, []);
 
-  // Mouse pointer handlers normalized to the 16:9 stage
+  // Mouse pointer handlers normalized accurately to the scaled 16:9 stage
   useEffect(() => {
     const updateFromClient = (clientX: number, clientY: number) => {
       const rect = stageRef.current?.getBoundingClientRect();
@@ -228,7 +271,7 @@ export default function App() {
     };
   }, []);
 
-  // Unified 60 FPS Vision + Action + Canvas Render Loop
+  // Unified 60 FPS Vision + Action + HiDPI (1080p/4K/8K) Canvas Render Loop
   useEffect(() => {
     let rafId = 0;
     let lastTimeMs = performance.now();
@@ -243,7 +286,6 @@ export default function App() {
       const store = useGameStore.getState();
       const hasLiveVideo = !store.mouseSimMode && store.cameraStatus === 'ready';
 
-      // 1. Obtain LanePoseFrame[4] (Mouse Simulator or Async MoveNet Inference)
       if (store.mouseSimMode) {
         const lockedFlags = store.players.map((p) => p.isLocked);
         latestFramesRef.current = moveNetRef.current.simulateFromMouse(
@@ -271,7 +313,6 @@ export default function App() {
 
       const frames = latestFramesRef.current;
 
-      // 2. Run ActionDetector across all 4 lanes
       const inLobby = store.phase === 'LOBBY_ROLE_SELECT';
       const inFireworks =
         store.phase === 'MINIGAME_PLAYING' && store.currentMinigame === 'MG6_FIREWORKS';
@@ -287,7 +328,6 @@ export default function App() {
         });
       });
 
-      // 3. Process Phase Logic & Timers
       if (store.phase === 'LOBBY_ROLE_SELECT') {
         snapshots.forEach((snap, idx) => {
           const laneId = idx as LaneId;
@@ -332,7 +372,6 @@ export default function App() {
 
         lobbyEngineRef.current.update(dt);
 
-        // If all 4 lanes are locked, start automatically after brief celebration
         const freshPlayers = useGameStore.getState().players;
         if (freshPlayers.every((p) => p.isLocked)) {
           if (allLockedDelayRef.current === null) {
@@ -392,7 +431,6 @@ export default function App() {
           );
         }
 
-        // Countdown audio tick on final 3 seconds
         const secCeil = Math.ceil(store.timerSec);
         if (secCeil >= 1 && secCeil <= 3 && secCeil !== lastBeepSecRef.current) {
           lastBeepSecRef.current = secCeil;
@@ -408,19 +446,24 @@ export default function App() {
           lastBeepSecRef.current = secCeil;
           soundEngine.playCountdownBeep(false);
         }
-        // Trigger photo capture right as countdown finishes
         if (store.timerSec - dt <= 0) {
           captureFinalPhotoNow(nowSec);
         }
         store.tickTimer(dt);
       }
 
-      // 4. Render 60 FPS Canvas Layer (z-10)
+      // 4. Render crisp HiDPI (1080p / 4K / 8K) Canvas Layer
       const canvas = canvasRef.current;
       const ctx = canvas?.getContext('2d');
       if (!canvas || !ctx) return;
 
+      const scaleX = canvas.width / STAGE_W;
+      const scaleY = canvas.height / STAGE_H;
+      ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.clearRect(0, 0, STAGE_W, STAGE_H);
+
       const latestState = useGameStore.getState();
 
       if (latestState.phase === 'BOOT_CAMERA') {
@@ -490,7 +533,6 @@ export default function App() {
         drawStorybookBackground(ctx, STAGE_W, STAGE_H, 'podium', nowSec, false);
       }
 
-      // Optional top-left toggleable MoveNet Skeleton & Face Trigger Box Debug Overlay
       if (latestState.showSkeletonDebug) {
         drawSkeletonDebug(ctx, STAGE_W, STAGE_H, frames, snapshots);
       }
@@ -512,14 +554,20 @@ export default function App() {
 
   return (
     <div className="w-screen h-screen bg-[#0D1A2D] flex items-center justify-center overflow-hidden relative">
-      {/* Top-Left Debug & Mouse Simulation Switcher */}
-      <DebugToolbar onRequestCamera={startCameraAndMoveNet} />
-
-      {/* 16:9 Centered Responsive Fullscreen Stage (1920x1080 logical canvas) */}
+      {/* 1920x1080 Logical Stage with exact viewport scaling (works cleanly across 720p, 1080p, 4K, 8K) */}
       <div
         ref={stageRef}
-        className="relative aspect-video w-[min(100vw,calc(100vh*16/9))] h-[min(100vh,calc(100vw*9/16))] overflow-hidden bg-[#72C8FA] shadow-2xl"
+        className="relative overflow-hidden bg-[#72C8FA] shadow-2xl shrink-0"
+        style={{
+          width: `${STAGE_W}px`,
+          height: `${STAGE_H}px`,
+          transform: `scale(${stageScale})`,
+          transformOrigin: 'center center',
+        }}
       >
+        {/* Top-Left Debug & Mouse Simulation Switcher (scales proportionally at 4K/8K) */}
+        <DebugToolbar onRequestCamera={startCameraAndMoveNet} />
+
         {/* z-0: Mirrored Live Camera Video Layer (CSS scaleX(-1)) */}
         <video
           ref={videoRef}
@@ -529,11 +577,11 @@ export default function App() {
           style={{ transform: 'scaleX(-1)' }}
         />
 
-        {/* z-10: 60 FPS Main HTML5 Game & AR Canvas */}
+        {/* z-10: 60 FPS Native HiDPI (up to 4K / 8K) Game & AR Canvas */}
         <canvas
           ref={canvasRef}
-          width={STAGE_W}
-          height={STAGE_H}
+          width={canvasBacking.w}
+          height={canvasBacking.h}
           className="absolute inset-0 z-10 w-full h-full pointer-events-none"
         />
 

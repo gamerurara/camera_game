@@ -1,6 +1,7 @@
 import React from 'react';
 import { CHARACTERS } from '../constants/characters';
 import { CharacterId } from '../types/game';
+import { useCustomCharacterUrl } from './CustomCharacterAssets';
 
 interface CharacterAvatarSVGProps {
   characterId: CharacterId;
@@ -10,6 +11,11 @@ interface CharacterAvatarSVGProps {
   className?: string;
 }
 
+/**
+ * Classic British 2D flat picture-book side-profile character illustrations.
+ * Automatically swaps to user drop-in images placed in public/assets/characters/ when present.
+ * Vector SVG scales with infinite crispness at 1080p, 4K, and 8K.
+ */
 export const CharacterAvatarSVG: React.FC<CharacterAvatarSVGProps> = ({
   characterId,
   size = 84,
@@ -18,210 +24,311 @@ export const CharacterAvatarSVG: React.FC<CharacterAvatarSVGProps> = ({
   className = '',
 }) => {
   const def = CHARACTERS[characterId];
+  const customUrl = useCustomCharacterUrl(characterId, 'portrait');
   const isPig =
     characterId === 'peppa' ||
     characterId === 'george' ||
     characterId === 'mummy' ||
     characterId === 'daddy';
 
+  if (customUrl) {
+    return (
+      <div
+        style={{ width: size, height: size, borderColor: def.outlineColor }}
+        className={`relative rounded-full overflow-hidden bg-[#E0F4FF] border-4 flex items-center justify-center shrink-0 ${className}`}
+      >
+        <img
+          src={customUrl}
+          alt={def.name}
+          referrerPolicy="no-referrer"
+          className="w-[88%] h-[88%] object-contain"
+        />
+        {hasDuplicateBow && (
+          <span
+            style={{ backgroundColor: bowColor }}
+            className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full border-2 border-slate-900 flex items-center justify-center text-[10px]"
+            aria-hidden="true"
+          >
+            🎀
+          </span>
+        )}
+      </div>
+    );
+  }
+
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 120 120"
+      viewBox="0 0 140 140"
       className={className}
       aria-label={def.name}
     >
-      {/* Background circle */}
-      <circle cx="60" cy="64" r="50" fill="#FFFDF6" stroke={def.outlineColor} strokeWidth="4" />
-
-      {/* Body dress/shirt */}
-      <path
-        d="M28 112 C32 88, 44 82, 60 82 C76 82, 88 88, 92 112 Z"
-        fill={def.outfitColor}
-        stroke={def.outlineColor}
-        strokeWidth="3.5"
-      />
-
-      {/* Ears / Top Features */}
-      {isPig && (
-        <>
-          <ellipse
-            cx="40"
-            cy="24"
-            rx="8.5"
-            ry="15"
-            transform="rotate(-14 40 24)"
-            fill={def.skinColor}
-            stroke={def.outlineColor}
-            strokeWidth="3.5"
-          />
-          <ellipse
-            cx="80"
-            cy="24"
-            rx="8.5"
-            ry="15"
-            transform="rotate(14 80 24)"
-            fill={def.skinColor}
-            stroke={def.outlineColor}
-            strokeWidth="3.5"
-          />
-        </>
-      )}
-
-      {characterId === 'suzy' && (
-        <>
-          <ellipse
-            cx="24"
-            cy="56"
-            rx="8"
-            ry="15"
-            transform="rotate(24 24 56)"
-            fill="#FEF3C7"
-            stroke="#D97706"
-            strokeWidth="3.5"
-          />
-          <ellipse
-            cx="96"
-            cy="56"
-            rx="8"
-            ry="15"
-            transform="rotate(-24 96 56)"
-            fill="#FEF3C7"
-            stroke="#D97706"
-            strokeWidth="3.5"
-          />
-        </>
-      )}
-
-      {characterId === 'pedro' && (
-        <>
-          <polygon
-            points="34,34 40,12 49,30"
-            fill="#E8C59E"
-            stroke="#92400E"
-            strokeWidth="3.5"
-            strokeLinejoin="round"
-          />
-          <polygon
-            points="86,34 80,12 71,30"
-            fill="#E8C59E"
-            stroke="#92400E"
-            strokeWidth="3.5"
-            strokeLinejoin="round"
-          />
-        </>
-      )}
-
-      {characterId === 'ai_teddy' && (
-        <>
-          <circle cx="34" cy="30" r="13" fill="#D99B66" stroke="#854D0E" strokeWidth="3.5" />
-          <circle cx="34" cy="30" r="6" fill="#FDE68A" />
-          <circle cx="86" cy="30" r="13" fill="#D99B66" stroke="#854D0E" strokeWidth="3.5" />
-          <circle cx="86" cy="30" r="6" fill="#FDE68A" />
-        </>
-      )}
-
-      {characterId === 'ai_dino' && (
-        <>
-          <polygon points="36,34 44,14 52,32" fill="#FACC15" stroke="#047857" strokeWidth="3" />
-          <polygon points="52,30 60,10 68,30" fill="#FACC15" stroke="#047857" strokeWidth="3" />
-          <polygon points="68,32 76,14 84,34" fill="#FACC15" stroke="#047857" strokeWidth="3" />
-        </>
-      )}
-
-      {/* Main Head */}
+      {/* Sunny storybook frame circle */}
       <circle
-        cx="60"
-        cy="56"
-        r="31"
-        fill={def.skinColor}
+        cx="70"
+        cy="70"
+        r="64"
+        fill="#E0F4FF"
         stroke={def.outlineColor}
-        strokeWidth="3.5"
+        strokeWidth="5"
+      />
+      {/* Soft green meadow arc inside badge */}
+      <path
+        d="M14 98 Q70 84 126 98 A62 62 0 0 1 14 98 Z"
+        fill="#8EE06E"
       />
 
-      {/* Fluffy wool on Suzy's head */}
-      {characterId === 'suzy' && (
-        <g fill="#FFFBEB" stroke="#D97706" strokeWidth="3">
-          <circle cx="42" cy="29" r="10" />
-          <circle cx="54" cy="25" r="11" />
-          <circle cx="67" cy="25" r="11" />
-          <circle cx="78" cy="29" r="10" />
-        </g>
-      )}
-
-      {/* George mini dino cap */}
-      {characterId === 'george' && (
-        <g>
-          <path d="M46 28 A14 14 0 0 1 74 28 Z" fill="#22C55E" stroke="#15803D" strokeWidth="3" />
-          <polygon points="56,16 60,8 64,16" fill="#FACC15" />
-        </g>
-      )}
-
-      {/* Mummy bow */}
-      {characterId === 'mummy' && (
-        <g transform="translate(60, 24)">
-          <ellipse cx="-11" cy="0" rx="10" ry="6.5" fill="#FB923C" stroke="#C2410C" strokeWidth="2.5" />
-          <ellipse cx="11" cy="0" rx="10" ry="6.5" fill="#FB923C" stroke="#C2410C" strokeWidth="2.5" />
-          <circle cx="0" cy="0" r="4.5" fill="#FDE047" stroke="#C2410C" strokeWidth="2.5" />
-        </g>
-      )}
-
-      {/* Eyes */}
-      <circle cx="49" cy="49" r="5.5" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2.5" />
-      <circle cx="50" cy="49" r="2.5" fill="#0F172A" />
-      <circle cx="71" cy="49" r="5.5" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2.5" />
-      <circle cx="72" cy="49" r="2.5" fill="#0F172A" />
-
-      {/* Daddy & Pedro glasses */}
-      {(characterId === 'daddy' || characterId === 'pedro') && (
-        <g
-          fill="none"
-          stroke={characterId === 'daddy' ? '#1E293B' : '#1D4ED8'}
-          strokeWidth="3"
-        >
-          <circle cx="49" cy="49" r="9.5" />
-          <circle cx="71" cy="49" r="9.5" />
-          <line x1="58.5" y1="49" x2="61.5" y2="49" />
-        </g>
-      )}
-
-      {/* Rosy Cheeks */}
-      <circle cx="38" cy="60" r="6" fill={def.cheekColor} opacity="0.7" />
-      <circle cx="82" cy="60" r="6" fill={def.cheekColor} opacity="0.7" />
-
-      {/* Snout for pigs */}
+      {/* Classic Picture-Book Pig Characters (Peppa, George, Mummy, Daddy) */}
       {isPig && (
         <g>
+          {/* Classic flat trapezoid dress / shirt */}
+          <path
+            d="M44 128 L52 84 Q70 80 88 84 L96 128 Z"
+            fill={def.outfitColor}
+            stroke={def.outlineColor}
+            strokeWidth="4"
+            strokeLinejoin="round"
+          />
+
+          {/* Two cute stick arms */}
+          <path
+            d="M50 96 L32 88 M90 96 L108 88"
+            stroke={def.skinColor}
+            strokeWidth="5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M50 96 L32 88 M90 96 L108 88"
+            stroke={def.outlineColor}
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+
+          {/* Twin upright rounded pink ears on top-left of side-profile head */}
           <ellipse
-            cx="60"
-            cy="59"
-            rx="12"
-            ry="8.5"
+            cx="65"
+            cy="24"
+            rx="7"
+            ry="13"
+            transform="rotate(-12 65 24)"
             fill={def.skinColor}
             stroke={def.outlineColor}
-            strokeWidth="3"
+            strokeWidth="3.8"
           />
-          <circle cx="56" cy="59" r="2.2" fill={def.outlineColor} />
-          <circle cx="64" cy="59" r="2.2" fill={def.outlineColor} />
+          <ellipse
+            cx="81"
+            cy="25"
+            rx="7"
+            ry="13"
+            transform="rotate(8 81 25)"
+            fill={def.skinColor}
+            stroke={def.outlineColor}
+            strokeWidth="3.8"
+          />
+
+          {/* Iconic Side-Profile Curved Snout + Round Head ("hairdryer" silhouette) */}
+          <path
+            d="M42 44 C30 43, 24 50, 26 60 C28 68, 36 69, 46 69 C50 83, 62 91, 77 90 C94 89, 106 76, 105 58 C104 41, 90 30, 73 31 C62 32, 54 38, 48 44 Z"
+            fill={def.skinColor}
+            stroke={def.outlineColor}
+            strokeWidth="4"
+            strokeLinejoin="round"
+          />
+
+          {/* Flat oval snout tip with two crisp nostrils */}
+          <ellipse
+            cx="32"
+            cy="55"
+            rx="7.5"
+            ry="12.5"
+            transform="rotate(-8 32 55)"
+            fill="#FF9EB8"
+            stroke={def.outlineColor}
+            strokeWidth="3.6"
+          />
+          <circle cx="30" cy="52" r="2.3" fill={def.outlineColor} />
+          <circle cx="35" cy="57" r="2.3" fill={def.outlineColor} />
+
+          {/* Iconic Twin Side-by-Side Eyes */}
+          <circle cx="57" cy="49" r="6.5" fill="#FFFFFF" stroke={def.outlineColor} strokeWidth="2.8" />
+          <circle cx="55.5" cy="49" r="3" fill="#0F172A" />
+          <circle cx="74" cy="48" r="6.5" fill="#FFFFFF" stroke={def.outlineColor} strokeWidth="2.8" />
+          <circle cx="72.5" cy="48" r="3" fill="#0F172A" />
+
+          {/* Signature large single rosy circle cheek */}
+          <circle cx="85" cy="65" r="10.5" fill={def.cheekColor} opacity="0.82" />
+
+          {/* Bright cheerful side smile */}
+          <path
+            d="M52 71 Q63 82 75 74"
+            fill="none"
+            stroke="#D92D6B"
+            strokeWidth="3.8"
+            strokeLinecap="round"
+          />
+
+          {/* Mummy Pig signature eyelashes & sweet ribbon */}
+          {characterId === 'mummy' && (
+            <g stroke="#1E293B" strokeWidth="2.4" strokeLinecap="round">
+              <line x1="53" y1="42" x2="50" y2="38" />
+              <line x1="57" y1="41" x2="57" y2="37" />
+              <line x1="71" y1="41" x2="69" y2="37" />
+              <line x1="76" y1="41" x2="77" y2="37" />
+            </g>
+          )}
+
+          {/* Daddy Pig signature thin round black glasses & cute chin stubble */}
+          {characterId === 'daddy' && (
+            <g>
+              <g fill="none" stroke="#1E293B" strokeWidth="3">
+                <circle cx="57" cy="49" r="9.5" />
+                <circle cx="74" cy="48" r="9.5" />
+                <line x1="66.5" y1="48.5" x2="64.5" y2="48.5" />
+                <line x1="83.5" y1="48" x2="100" y2="46" />
+              </g>
+              <path
+                d="M66 84 Q78 88 92 80"
+                fill="none"
+                stroke="#B45309"
+                strokeWidth="2.6"
+                strokeDasharray="3 4"
+                strokeLinecap="round"
+              />
+            </g>
+          )}
+
+          {/* George's tiny cute green Mr. Dinosaur badge */}
+          {characterId === 'george' && (
+            <g transform="translate(96, 86)">
+              <circle cx="0" cy="0" r="11" fill="#22C55E" stroke="#15803D" strokeWidth="2.5" />
+              <polygon points="-5,-9 0,-15 5,-9" fill="#FACC15" />
+              <circle cx="-3" cy="-2" r="2" fill="#FFFFFF" />
+              <circle cx="-3.5" cy="-2" r="1" fill="#0F172A" />
+            </g>
+          )}
         </g>
       )}
 
-      {/* Smile */}
-      <path
-        d="M50 72 Q60 80 70 72"
-        fill="none"
-        stroke={def.outlineColor}
-        strokeWidth="3.2"
-        strokeLinecap="round"
-      />
+      {/* Suzy Sheep — Classic side-profile storybook sheep */}
+      {characterId === 'suzy' && (
+        <g>
+          <path
+            d="M44 128 L52 84 Q70 80 88 84 L96 128 Z"
+            fill={def.outfitColor}
+            stroke={def.outlineColor}
+            strokeWidth="4"
+            strokeLinejoin="round"
+          />
+          {/* Droopy sheep ears */}
+          <ellipse cx="96" cy="48" rx="7" ry="15" transform="rotate(-28 96 48)" fill="#FFFBEB" stroke="#92400E" strokeWidth="3.5" />
+          {/* Side-profile sheep head */}
+          <path
+            d="M36 52 C28 53, 27 66, 36 72 C46 78, 56 88, 74 88 C92 88, 102 74, 100 56 C98 40, 86 30, 68 32 C54 33, 44 43, 36 52 Z"
+            fill="#FFFDF6"
+            stroke="#B45309"
+            strokeWidth="3.8"
+          />
+          {/* Fluffy wool crown */}
+          <g fill="#FFFFFF" stroke="#B45309" strokeWidth="3.2">
+            <circle cx="58" cy="29" r="10" />
+            <circle cx="72" cy="26" r="11" />
+            <circle cx="86" cy="30" r="10" />
+            <circle cx="96" cy="40" r="9" />
+          </g>
+          {/* Eyes & pink nose */}
+          <circle cx="55" cy="50" r="6" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2.5" />
+          <circle cx="53.5" cy="50" r="2.8" fill="#0F172A" />
+          <circle cx="71" cy="49" r="6" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2.5" />
+          <circle cx="69.5" cy="49" r="2.8" fill="#0F172A" />
+          <circle cx="82" cy="64" r="9.5" fill="#FDA4AF" opacity="0.85" />
+          <path d="M46 70 Q58 80 70 73" fill="none" stroke="#E11D48" strokeWidth="3.5" strokeLinecap="round" />
+        </g>
+      )}
+
+      {/* Pedro Pony — Classic side-profile storybook pony with glasses */}
+      {characterId === 'pedro' && (
+        <g>
+          <path
+            d="M44 128 L52 84 Q70 80 88 84 L96 128 Z"
+            fill={def.outfitColor}
+            stroke={def.outlineColor}
+            strokeWidth="4"
+            strokeLinejoin="round"
+          />
+          {/* Pony ears */}
+          <polygon points="62,34 65,14 74,31" fill="#E8C59E" stroke="#78350F" strokeWidth="3.5" strokeLinejoin="round" />
+          <polygon points="78,34 85,15 90,34" fill="#E8C59E" stroke="#78350F" strokeWidth="3.5" strokeLinejoin="round" />
+          {/* Side pony head */}
+          <path
+            d="M34 50 C25 52, 24 66, 34 73 C44 80, 56 89, 74 88 C92 87, 103 74, 101 56 C99 40, 86 30, 68 32 C54 33, 44 43, 34 50 Z"
+            fill="#E8C59E"
+            stroke="#78350F"
+            strokeWidth="3.8"
+          />
+          {/* Dark brown mane */}
+          <path d="M74 28 Q94 32 104 52 Q98 64 96 78" fill="none" stroke="#451A03" strokeWidth="9" strokeLinecap="round" />
+          {/* Big round glasses */}
+          <circle cx="56" cy="50" r="6" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2.4" />
+          <circle cx="54.5" cy="50" r="2.8" fill="#0F172A" />
+          <circle cx="72" cy="49" r="6" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2.4" />
+          <circle cx="70.5" cy="49" r="2.8" fill="#0F172A" />
+          <g fill="none" stroke="#1E3A8A" strokeWidth="3.2">
+            <circle cx="56" cy="50" r="9.5" />
+            <circle cx="72" cy="49" r="9.5" />
+            <line x1="65.5" y1="49.5" x2="62.5" y2="49.5" />
+          </g>
+          <circle cx="34" cy="61" r="2.4" fill="#78350F" />
+          <path d="M46 72 Q58 81 71 74" fill="none" stroke="#92400E" strokeWidth="3.5" strokeLinecap="round" />
+        </g>
+      )}
+
+      {/* AI Teddy Bear */}
+      {characterId === 'ai_teddy' && (
+        <g>
+          <path d="M44 128 L52 84 Q70 80 88 84 L96 128 Z" fill={def.outfitColor} stroke={def.outlineColor} strokeWidth="4" />
+          <circle cx="44" cy="34" r="14" fill="#D99B66" stroke="#78350F" strokeWidth="3.8" />
+          <circle cx="44" cy="34" r="7" fill="#FDE68A" />
+          <circle cx="96" cy="34" r="14" fill="#D99B66" stroke="#78350F" strokeWidth="3.8" />
+          <circle cx="96" cy="34" r="7" fill="#FDE68A" />
+          <circle cx="70" cy="60" r="32" fill="#D99B66" stroke="#78350F" strokeWidth="4" />
+          <ellipse cx="70" cy="68" rx="14" ry="11" fill="#FDE68A" />
+          <circle cx="58" cy="53" r="4.5" fill="#0F172A" />
+          <circle cx="82" cy="53" r="4.5" fill="#0F172A" />
+          <ellipse cx="70" cy="64" rx="5.5" ry="4" fill="#451A03" />
+          <path d="M62 73 Q70 80 78 73" fill="none" stroke="#451A03" strokeWidth="3" strokeLinecap="round" />
+        </g>
+      )}
+
+      {/* AI Mr. Dinosaur */}
+      {characterId === 'ai_dino' && (
+        <g>
+          <path d="M46 128 L56 82 L88 82 L98 128 Z" fill="#22C55E" stroke="#065F46" strokeWidth="4" />
+          {/* Spikes */}
+          <polygon points="88,42 104,34 94,54" fill="#FACC15" stroke="#065F46" strokeWidth="3" />
+          <polygon points="94,58 110,54 96,72" fill="#FACC15" stroke="#065F46" strokeWidth="3" />
+          {/* Side dino head */}
+          <path
+            d="M28 52 C26 42, 42 36, 62 36 C82 36, 96 48, 94 64 C92 78, 76 86, 54 84 L32 76 L46 66 L28 62 Z"
+            fill="#34D399"
+            stroke="#065F46"
+            strokeWidth="4"
+            strokeLinejoin="round"
+          />
+          <circle cx="56" cy="50" r="6" fill="#FFFFFF" stroke="#065F46" strokeWidth="2.5" />
+          <circle cx="54.5" cy="50" r="2.8" fill="#0F172A" />
+          {/* Cute tiny white teeth */}
+          <polygon points="36,64 40,71 44,65" fill="#FFFFFF" />
+          <polygon points="44,66 48,72 52,66" fill="#FFFFFF" />
+        </g>
+      )}
 
       {/* Duplicate character ribbon bow */}
       {hasDuplicateBow && (
-        <g transform="translate(86, 22) rotate(18)">
-          <ellipse cx="-8" cy="0" rx="8" ry="5" fill={bowColor} stroke="#1E293B" strokeWidth="2.2" />
-          <ellipse cx="8" cy="0" rx="8" ry="5" fill={bowColor} stroke="#1E293B" strokeWidth="2.2" />
-          <circle cx="0" cy="0" r="3.8" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2.2" />
+        <g transform="translate(102, 28) rotate(18)">
+          <ellipse cx="-10" cy="0" rx="10" ry="6" fill={bowColor} stroke="#1E293B" strokeWidth="2.5" />
+          <ellipse cx="10" cy="0" rx="10" ry="6" fill={bowColor} stroke="#1E293B" strokeWidth="2.5" />
+          <circle cx="0" cy="0" r="4.5" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2.5" />
         </g>
       )}
     </svg>

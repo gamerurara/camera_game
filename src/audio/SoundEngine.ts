@@ -1,69 +1,145 @@
-type BgmTrack = 'none' | 'lobby' | 'minigame' | 'victory';
+export type BgmTrack =
+  | 'none'
+  | 'lobby'
+  | 'wash'
+  | 'fruit'
+  | 'fireworks'
+  | 'victory';
 
 interface NoteStep {
-  freq: number; // 0 = rest
-  dur: number;  // beats
-  bass?: number;
+  lead: number;     // Main melody Hz (0 = rest)
+  harmony?: number; // Warm accordion / woodwind chord note
+  bass?: number;    // Playful pizzicato cello/tuba bass
+  dur: number;      // Beats
+  snort?: boolean;  // Cute cartoon piggy oink accent on phrase turnaround
+  instrument?: 'glock' | 'accordion' | 'marimba' | 'celesta' | 'brass';
 }
 
-// Cheerful music-box / xylophone storybook melodies (Hz)
-const TRACKS: Record<Exclude<BgmTrack, 'none'>, { bpm: number; notes: NoteStep[] }> = {
+/**
+ * Playful British children's cartoon TV-style musical scores tailored to each scene!
+ * Uses skip-beat bouncy rhythm, pizzicato bass, bright glockenspiel/accordion leads,
+ * and whimsical piggy-snort phrase turnarounds.
+ *
+ * Also supports optional local MP3 drop-in override in public/assets/audio/
+ * (e.g., bgm_lobby.mp3, bgm_wash.mp3, bgm_fruit.mp3, bgm_fireworks.mp3, bgm_victory.mp3)
+ * when hosted locally!
+ */
+const TRACKS: Record<
+  Exclude<BgmTrack, 'none'>,
+  { bpm: number; instrument: 'glock' | 'accordion' | 'marimba' | 'celesta' | 'brass'; notes: NoteStep[] }
+> = {
+  // Sunny yellow-house cartoon opening bounce (G Major skip-beat feel)
   lobby: {
-    bpm: 124,
+    bpm: 134,
+    instrument: 'accordion',
     notes: [
-      { freq: 523.25, dur: 0.5, bass: 261.63 }, // C5
-      { freq: 659.25, dur: 0.5 },               // E5
-      { freq: 783.99, dur: 0.5, bass: 196.0 },  // G5
-      { freq: 659.25, dur: 0.5 },               // E5
-      { freq: 698.46, dur: 0.5, bass: 174.61 }, // F5
-      { freq: 880.0, dur: 0.5 },                // A5
-      { freq: 783.99, dur: 1.0, bass: 196.0 },  // G5
-      { freq: 587.33, dur: 0.5, bass: 293.66 }, // D5
-      { freq: 698.46, dur: 0.5 },               // F5
-      { freq: 659.25, dur: 0.5, bass: 261.63 }, // E5
-      { freq: 523.25, dur: 0.5 },               // C5
-      { freq: 587.33, dur: 0.5, bass: 196.0 },  // D5
-      { freq: 659.25, dur: 0.5 },               // E5
-      { freq: 523.25, dur: 1.0, bass: 261.63 }, // C5
+      { lead: 783.99, harmony: 587.33, bass: 196.0, dur: 0.5 },   // G5
+      { lead: 659.25, dur: 0.5 },                                 // E5
+      { lead: 587.33, harmony: 493.88, bass: 293.66, dur: 0.5 },  // D5
+      { lead: 493.88, dur: 0.5 },                                 // B4
+      { lead: 523.25, harmony: 392.0, bass: 261.63, dur: 0.5 },   // C5
+      { lead: 587.33, dur: 0.5 },                                 // D5
+      { lead: 659.25, harmony: 523.25, bass: 196.0, dur: 1.0 },   // E5
+      { lead: 783.99, harmony: 587.33, bass: 196.0, dur: 0.5 },   // G5
+      { lead: 880.0, dur: 0.5 },                                  // A5
+      { lead: 783.99, harmony: 587.33, bass: 293.66, dur: 0.5 },  // G5
+      { lead: 659.25, dur: 0.5 },                                 // E5
+      { lead: 587.33, harmony: 440.0, bass: 293.66, dur: 0.75 },  // D5
+      { lead: 659.25, dur: 0.25 },                                // E5
+      { lead: 783.99, harmony: 587.33, bass: 196.0, dur: 0.5 },   // G5
+      { lead: 0, dur: 0.5, snort: true },                         // Playful piggy oink!
     ],
   },
-  minigame: {
-    bpm: 144,
+  // MG1 Kitchen Wash Dishes — Bubbly staccato pizzicato + bright marimba
+  wash: {
+    bpm: 148,
+    instrument: 'marimba',
     notes: [
-      { freq: 523.25, dur: 0.5, bass: 261.63 },
-      { freq: 587.33, dur: 0.5 },
-      { freq: 659.25, dur: 0.5, bass: 196.0 },
-      { freq: 783.99, dur: 0.5 },
-      { freq: 880.0, dur: 0.5, bass: 220.0 },
-      { freq: 783.99, dur: 0.5 },
-      { freq: 659.25, dur: 0.5, bass: 261.63 },
-      { freq: 523.25, dur: 0.5 },
-      { freq: 698.46, dur: 0.5, bass: 174.61 },
-      { freq: 659.25, dur: 0.5 },
-      { freq: 587.33, dur: 0.5, bass: 196.0 },
-      { freq: 659.25, dur: 0.5 },
-      { freq: 783.99, dur: 0.5, bass: 196.0 },
-      { freq: 1046.5, dur: 0.5 },
-      { freq: 783.99, dur: 1.0, bass: 261.63 },
+      { lead: 523.25, harmony: 659.25, bass: 261.63, dur: 0.5 },
+      { lead: 659.25, dur: 0.5 },
+      { lead: 783.99, harmony: 523.25, bass: 196.0, dur: 0.5 },
+      { lead: 1046.5, dur: 0.5 },
+      { lead: 880.0, harmony: 698.46, bass: 174.61, dur: 0.5 },
+      { lead: 783.99, dur: 0.5 },
+      { lead: 659.25, harmony: 523.25, bass: 261.63, dur: 1.0 },
+      { lead: 587.33, harmony: 493.88, bass: 196.0, dur: 0.5 },
+      { lead: 698.46, dur: 0.5 },
+      { lead: 659.25, harmony: 523.25, bass: 261.63, dur: 0.5 },
+      { lead: 523.25, dur: 0.5 },
+      { lead: 587.33, harmony: 440.0, bass: 293.66, dur: 0.5 },
+      { lead: 783.99, dur: 0.5 },
+      { lead: 523.25, harmony: 659.25, bass: 261.63, dur: 1.0 },
     ],
   },
+  // MG3 Picnic Fruit Slice — Peppy sunny garden polka-accordion bounce
+  fruit: {
+    bpm: 152,
+    instrument: 'accordion',
+    notes: [
+      { lead: 698.46, harmony: 523.25, bass: 174.61, dur: 0.5 }, // F5
+      { lead: 880.0, dur: 0.5 },                                 // A5
+      { lead: 1046.5, harmony: 698.46, bass: 261.63, dur: 0.5 }, // C6
+      { lead: 880.0, dur: 0.5 },                                 // A5
+      { lead: 932.33, harmony: 698.46, bass: 233.08, dur: 0.5 }, // Bb5
+      { lead: 783.99, dur: 0.5 },                                // G5
+      { lead: 698.46, harmony: 523.25, bass: 174.61, dur: 1.0 }, // F5
+      { lead: 659.25, harmony: 523.25, bass: 261.63, dur: 0.5 }, // E5
+      { lead: 783.99, dur: 0.5 },                                // G5
+      { lead: 880.0, harmony: 698.46, bass: 174.61, dur: 0.5 },  // A5
+      { lead: 698.46, dur: 0.5 },                                // F5
+      { lead: 783.99, harmony: 523.25, bass: 261.63, dur: 0.5 }, // G5
+      { lead: 1046.5, dur: 0.5 },                                // C6
+      { lead: 698.46, harmony: 523.25, bass: 174.61, dur: 1.0 }, // F5
+    ],
+  },
+  // MG6 Night Fireworks — Magical starry celesta & glockenspiel waltz-sparkle
+  fireworks: {
+    bpm: 126,
+    instrument: 'celesta',
+    notes: [
+      { lead: 783.99, harmony: 523.25, bass: 261.63, dur: 0.5 },
+      { lead: 987.77, dur: 0.5 },
+      { lead: 1046.5, harmony: 659.25, bass: 261.63, dur: 1.0 },
+      { lead: 880.0, harmony: 698.46, bass: 174.61, dur: 0.5 },
+      { lead: 1046.5, dur: 0.5 },
+      { lead: 1174.66, harmony: 783.99, bass: 196.0, dur: 1.0 },
+      { lead: 1318.51, harmony: 783.99, bass: 261.63, dur: 0.5 },
+      { lead: 1174.66, dur: 0.5 },
+      { lead: 1046.5, harmony: 659.25, bass: 220.0, dur: 0.5 },
+      { lead: 987.77, dur: 0.5 },
+      { lead: 880.0, harmony: 587.33, bass: 196.0, dur: 0.5 },
+      { lead: 987.77, dur: 0.5 },
+      { lead: 1046.5, harmony: 659.25, bass: 261.63, dur: 1.0 },
+    ],
+  },
+  // Podium & Finale — Cheerful cartoon brass-bell victory parade
   victory: {
-    bpm: 132,
+    bpm: 138,
+    instrument: 'brass',
     notes: [
-      { freq: 523.25, dur: 0.5, bass: 261.63 },
-      { freq: 659.25, dur: 0.5 },
-      { freq: 783.99, dur: 0.5, bass: 196.0 },
-      { freq: 1046.5, dur: 1.0, bass: 261.63 },
-      { freq: 880.0, dur: 0.5 },
-      { freq: 1046.5, dur: 0.5, bass: 174.61 },
-      { freq: 987.77, dur: 0.5 },
-      { freq: 880.0, dur: 0.5, bass: 196.0 },
-      { freq: 783.99, dur: 1.0, bass: 261.63 },
-      { freq: 659.25, dur: 0.5 },
-      { freq: 783.99, dur: 0.5, bass: 196.0 },
-      { freq: 1046.5, dur: 1.0, bass: 261.63 },
+      { lead: 523.25, harmony: 392.0, bass: 261.63, dur: 0.5 },
+      { lead: 659.25, dur: 0.5 },
+      { lead: 783.99, harmony: 523.25, bass: 196.0, dur: 0.5 },
+      { lead: 1046.5, harmony: 659.25, bass: 261.63, dur: 1.0 },
+      { lead: 880.0, harmony: 698.46, bass: 174.61, dur: 0.5 },
+      { lead: 1046.5, dur: 0.5 },
+      { lead: 987.77, harmony: 783.99, bass: 196.0, dur: 0.5 },
+      { lead: 880.0, dur: 0.5 },
+      { lead: 783.99, harmony: 523.25, bass: 261.63, dur: 1.0 },
+      { lead: 659.25, harmony: 523.25, bass: 196.0, dur: 0.5 },
+      { lead: 783.99, dur: 0.5 },
+      { lead: 1046.5, harmony: 659.25, bass: 261.63, dur: 0.5 },
+      { lead: 0, dur: 0.5, snort: true },
     ],
   },
+};
+
+const OPTIONAL_CUSTOM_MP3: Record<Exclude<BgmTrack, 'none'>, string> = {
+  lobby: '/assets/audio/bgm_lobby.mp3',
+  wash: '/assets/audio/bgm_wash.mp3',
+  fruit: '/assets/audio/bgm_fruit.mp3',
+  fireworks: '/assets/audio/bgm_fireworks.mp3',
+  victory: '/assets/audio/bgm_victory.mp3',
 };
 
 class SoundEngine {
@@ -76,6 +152,8 @@ class SoundEngine {
   private currentTrack: BgmTrack = 'none';
   private stepIdx = 0;
   private timerId: number | null = null;
+  private customAudioEl: HTMLAudioElement | null = null;
+  private customChecked: Partial<Record<Exclude<BgmTrack, 'none'>, boolean>> = {};
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -87,15 +165,15 @@ class SoundEngine {
       this.ctx = new AudioCtx();
 
       this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = this.muted ? 0 : 0.85;
+      this.masterGain.gain.value = this.muted ? 0 : 0.88;
       this.masterGain.connect(this.ctx.destination);
 
       this.bgmGain = this.ctx.createGain();
-      this.bgmGain.gain.value = 0.22;
+      this.bgmGain.gain.value = 0.24;
       this.bgmGain.connect(this.masterGain);
 
       this.sfxGain = this.ctx.createGain();
-      this.sfxGain.gain.value = 0.65;
+      this.sfxGain.gain.value = 0.68;
       this.sfxGain.connect(this.masterGain);
     }
     if (this.ctx.state === 'suspended') {
@@ -111,7 +189,10 @@ class SoundEngine {
   setMuted(muted: boolean): void {
     this.muted = muted;
     if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setTargetAtTime(muted ? 0 : 0.85, this.ctx.currentTime, 0.02);
+      this.masterGain.gain.setTargetAtTime(muted ? 0 : 0.88, this.ctx.currentTime, 0.02);
+    }
+    if (this.customAudioEl) {
+      this.customAudioEl.muted = muted;
     }
   }
 
@@ -122,6 +203,43 @@ class SoundEngine {
     this.stepIdx = 0;
     if (track === 'none') return;
 
+    // Check once whether the user dropped a custom local MP3 into public/assets/audio/
+    if (this.customChecked[track] === undefined) {
+      const url = OPTIONAL_CUSTOM_MP3[track];
+      fetch(url, { method: 'HEAD' })
+        .then((res) => {
+          const isAudio =
+            res.ok && (res.headers.get('content-type') || '').includes('audio');
+          this.customChecked[track] = isAudio;
+          if (isAudio && this.currentTrack === track) {
+            this.switchToCustomAudio(url);
+          }
+        })
+        .catch(() => {
+          this.customChecked[track] = false;
+        });
+    } else if (this.customChecked[track]) {
+      this.switchToCustomAudio(OPTIONAL_CUSTOM_MP3[track]);
+      return;
+    }
+
+    this.runSynthSequencer(track);
+  }
+
+  private switchToCustomAudio(url: string): void {
+    if (this.timerId !== null) {
+      clearTimeout(this.timerId);
+      this.timerId = null;
+    }
+    const audio = new Audio(url);
+    audio.loop = true;
+    audio.volume = 0.42;
+    audio.muted = this.muted;
+    this.customAudioEl = audio;
+    audio.play().catch(() => {});
+  }
+
+  private runSynthSequencer(track: Exclude<BgmTrack, 'none'>): void {
     const scheduleNext = () => {
       if (this.currentTrack !== track) return;
       const spec = TRACKS[track];
@@ -132,9 +250,18 @@ class SoundEngine {
       const durSec = (step.dur * 60) / spec.bpm;
 
       if (!this.muted) {
-        this.playMusicBoxTone(step.freq, durSec * 0.9, 0.45);
+        const inst = step.instrument ?? spec.instrument;
+        if (step.lead > 0) {
+          this.playCartoonLead(step.lead, durSec * 0.92, inst, 0.44);
+        }
+        if (step.harmony) {
+          this.playCartoonHarmony(step.harmony, durSec * 0.95, 0.16);
+        }
         if (step.bass) {
-          this.playBassPluck(step.bass, durSec * 1.15, 0.25);
+          this.playPizzicatoBass(step.bass, durSec * 1.1, 0.3);
+        }
+        if (step.snort) {
+          this.playSoftBgmSnort();
         }
       }
 
@@ -150,43 +277,81 @@ class SoundEngine {
       clearTimeout(this.timerId);
       this.timerId = null;
     }
+    if (this.customAudioEl) {
+      this.customAudioEl.pause();
+      this.customAudioEl.currentTime = 0;
+      this.customAudioEl = null;
+    }
   }
 
-  private playMusicBoxTone(freq: number, durSec: number, gainLevel: number): void {
-    if (freq <= 0) return;
+  private playCartoonLead(
+    freq: number,
+    durSec: number,
+    instrument: 'glock' | 'accordion' | 'marimba' | 'celesta' | 'brass',
+    gainLevel: number
+  ): void {
     const ctx = this.ensureContext();
     if (!ctx || !this.bgmGain) return;
     const now = ctx.currentTime;
 
     const osc = ctx.createOscillator();
-    const overtone = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
     const env = ctx.createGain();
 
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, now);
+    if (instrument === 'accordion') {
+      // Warm British storybook cartoon accordion / reed
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      osc2.type = 'sawtooth';
+      osc2.frequency.setValueAtTime(freq * 1.003, now);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1900, now);
+    } else if (instrument === 'celesta' || instrument === 'glock') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(freq * 2, now);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(4200, now);
+    } else if (instrument === 'brass') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, now);
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freq * 0.5, now);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1500, now);
+      filter.frequency.exponentialRampToValueAtTime(2400, now + 0.06);
+    } else {
+      // Bouncy wooden marimba
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freq * 4, now);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(2800, now);
+    }
 
-    overtone.type = 'triangle';
-    overtone.frequency.setValueAtTime(freq * 2, now);
-
-    const overGain = ctx.createGain();
-    overGain.gain.setValueAtTime(0.16, now);
+    const mix2 = ctx.createGain();
+    mix2.gain.value = instrument === 'accordion' ? 0.16 : 0.14;
 
     env.gain.setValueAtTime(0.001, now);
-    env.gain.linearRampToValueAtTime(gainLevel, now + 0.012);
-    env.gain.exponentialRampToValueAtTime(0.001, now + Math.max(0.08, durSec));
+    env.gain.linearRampToValueAtTime(gainLevel, now + 0.015);
+    env.gain.exponentialRampToValueAtTime(0.001, now + Math.max(0.09, durSec));
 
-    osc.connect(env);
-    overtone.connect(overGain);
-    overGain.connect(env);
+    osc.connect(filter);
+    osc2.connect(mix2);
+    mix2.connect(filter);
+    filter.connect(env);
     env.connect(this.bgmGain);
 
     osc.start(now);
-    overtone.start(now);
-    osc.stop(now + durSec + 0.03);
-    overtone.stop(now + durSec + 0.03);
+    osc2.start(now);
+    osc.stop(now + durSec + 0.04);
+    osc2.stop(now + durSec + 0.04);
   }
 
-  private playBassPluck(freq: number, durSec: number, gainLevel: number): void {
+  private playCartoonHarmony(freq: number, durSec: number, gainLevel: number): void {
     const ctx = this.ensureContext();
     if (!ctx || !this.bgmGain) return;
     const now = ctx.currentTime;
@@ -195,19 +360,59 @@ class SoundEngine {
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(freq, now);
     env.gain.setValueAtTime(0.001, now);
-    env.gain.linearRampToValueAtTime(gainLevel, now + 0.015);
-    env.gain.exponentialRampToValueAtTime(0.001, now + durSec);
+    env.gain.linearRampToValueAtTime(gainLevel, now + 0.02);
+    env.gain.exponentialRampToValueAtTime(0.001, now + Math.max(0.1, durSec));
     osc.connect(env);
     env.connect(this.bgmGain);
     osc.start(now);
-    osc.stop(now + durSec + 0.03);
+    osc.stop(now + durSec + 0.04);
+  }
+
+  private playPizzicatoBass(freq: number, durSec: number, gainLevel: number): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.bgmGain) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    env.gain.setValueAtTime(0.001, now);
+    env.gain.linearRampToValueAtTime(gainLevel, now + 0.01);
+    env.gain.exponentialRampToValueAtTime(0.001, now + Math.min(0.24, durSec));
+    osc.connect(env);
+    env.connect(this.bgmGain);
+    osc.start(now);
+    osc.stop(now + Math.min(0.26, durSec) + 0.02);
+  }
+
+  private playSoftBgmSnort(): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.bgmGain) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(175, now);
+    osc.frequency.exponentialRampToValueAtTime(300, now + 0.045);
+    osc.frequency.exponentialRampToValueAtTime(150, now + 0.085);
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(580, now);
+    filter.Q.setValueAtTime(3.0, now);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.28, now + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    osc.connect(filter);
+    filter.connect(g);
+    g.connect(this.bgmGain);
+    osc.start(now);
+    osc.stop(now + 0.1);
   }
 
   // ---------------------------------------------------------------------------
   // SFX Library (Spec Section 6.4)
   // ---------------------------------------------------------------------------
 
-  /** sfx_face_change: Magical sparkle ding-dong */
   playFaceChange(): void {
     if (this.muted) return;
     const ctx = this.ensureContext();
@@ -230,14 +435,12 @@ class SoundEngine {
     });
   }
 
-  /** sfx_oink_confirm: Cute cartoon piggy snort + joyful chord */
   playOinkConfirm(): void {
     if (this.muted) return;
     const ctx = this.ensureContext();
     if (!ctx || !this.sfxGain) return;
     const now = ctx.currentTime;
 
-    // Two short comical snort pulses
     [0, 0.11].forEach((offset) => {
       const t = now + offset;
       const osc = ctx.createOscillator();
@@ -263,7 +466,6 @@ class SoundEngine {
       osc.stop(t + 0.1);
     });
 
-    // Happy major chord chime
     [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
       const t = now + 0.22 + idx * 0.03;
       const osc = ctx.createOscillator();
@@ -280,7 +482,6 @@ class SoundEngine {
     });
   }
 
-  /** sfx_bubble_pop: Crisp soap bubble pop */
   playBubblePop(): void {
     if (this.muted) return;
     const ctx = this.ensureContext();
@@ -301,7 +502,6 @@ class SoundEngine {
     osc.stop(now + 0.09);
   }
 
-  /** sfx_plate_stack: Sparkling ceramic chime when plate is clean */
   playPlateStack(): void {
     if (this.muted) return;
     const ctx = this.ensureContext();
@@ -323,14 +523,12 @@ class SoundEngine {
     });
   }
 
-  /** sfx_slice_fruit: Crisp juicy swoosh + pop */
   playSliceFruit(): void {
     if (this.muted) return;
     const ctx = this.ensureContext();
     if (!ctx || !this.sfxGain) return;
     const now = ctx.currentTime;
 
-    // White noise swoosh
     const bufferSize = Math.floor(ctx.sampleRate * 0.11);
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const data = buffer.getChannelData(0);
@@ -354,7 +552,6 @@ class SoundEngine {
     g.connect(this.sfxGain);
     noise.start(now);
 
-    // Bright fruity ping
     const osc = ctx.createOscillator();
     const og = ctx.createGain();
     osc.type = 'triangle';
@@ -368,7 +565,6 @@ class SoundEngine {
     osc.stop(now + 0.13);
   }
 
-  /** sfx_ew_sock: Playful descending cartoon boing for hitting smelly sock/mud */
   playEwSock(): void {
     if (this.muted) return;
     const ctx = this.ensureContext();
@@ -387,7 +583,6 @@ class SoundEngine {
     osc.stop(now + 0.32);
   }
 
-  /** sfx_firework_launch: Rising whistle whoosh */
   playFireworkLaunch(): void {
     if (this.muted) return;
     const ctx = this.ensureContext();
@@ -407,14 +602,12 @@ class SoundEngine {
     osc.stop(now + 0.5);
   }
 
-  /** sfx_firework_boom: Festive low boom + glittering crackle */
   playFireworkBoom(isMega = false): void {
     if (this.muted) return;
     const ctx = this.ensureContext();
     if (!ctx || !this.sfxGain) return;
     const now = ctx.currentTime;
 
-    // Soft punchy bass thump
     const boom = ctx.createOscillator();
     const bg = ctx.createGain();
     boom.type = 'sine';
@@ -427,7 +620,6 @@ class SoundEngine {
     boom.start(now);
     boom.stop(now + 0.4);
 
-    // Filtered noise burst
     const duration = isMega ? 0.55 : 0.36;
     const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * duration), ctx.sampleRate);
     const ch = buf.getChannelData(0);
@@ -464,7 +656,6 @@ class SoundEngine {
     }
   }
 
-  /** sfx_countdown_beep */
   playCountdownBeep(isGo = false): void {
     if (this.muted) return;
     const ctx = this.ensureContext();
@@ -483,7 +674,6 @@ class SoundEngine {
     osc.stop(now + (isGo ? 0.36 : 0.18));
   }
 
-  /** sfx_camera_shutter: Crisp mechanical shutter click */
   playCameraShutter(): void {
     if (this.muted) return;
     const ctx = this.ensureContext();
@@ -513,7 +703,6 @@ class SoundEngine {
     });
   }
 
-  /** Victory fanfare chord */
   playVictoryFanfare(): void {
     if (this.muted) return;
     const ctx = this.ensureContext();

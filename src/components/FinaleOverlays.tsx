@@ -81,7 +81,7 @@ export const FinalVictoryOverlay: React.FC = () => {
             )}
           </div>
           <p className="mt-2.5 text-sm font-bold text-slate-500">
-            1920 × 1080 高清 AR 聚餐合影 · 永久留存快乐时光
+            超清 AR 聚餐合影（自动适配 1080P / 4K 导出）· 永久留存快乐时光
           </p>
         </div>
 

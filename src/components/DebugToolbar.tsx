@@ -37,7 +37,7 @@ export const DebugToolbar: React.FC<DebugToolbarProps> = ({ onRequestCamera }) =
   };
 
   return (
-    <div className="fixed top-3 left-3 z-40 flex items-center gap-1.5 rounded-xl bg-slate-900/80 backdrop-blur-md p-1.5 text-xs font-semibold text-white shadow-lg border border-white/15">
+    <div className="absolute top-3 left-3 z-40 flex items-center gap-1.5 rounded-xl bg-slate-900/80 backdrop-blur-md p-1.5 text-xs font-semibold text-white shadow-lg border border-white/15">
       <button
         type="button"
         onClick={toggleSkeletonDebug}

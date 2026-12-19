@@ -93,7 +93,8 @@ export function renderPhotoBoothScene(
 }
 
 /**
- * Composites 1920x1080 PNG photo combining mirrored video (if live) + AR masks + festive frame.
+ * Composites high-resolution PNG photo (up to 4K 3840x2160 on HiDPI/4K/8K displays)
+ * combining mirrored video (if live) + AR masks + festive frame.
  */
 export function captureCompositePhoto(
   videoEl: HTMLVideoElement | null,
@@ -102,11 +103,19 @@ export function captureCompositePhoto(
   players: PlayerSlot[],
   timeSec: number
 ): string {
+  const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+  const screenW = typeof window !== 'undefined' ? window.innerWidth * dpr : 1920;
+  const scale = screenW >= 2560 ? 2 : 1; // 3840x2160 on 4K/8K/Retina, 1920x1080 on FHD
+
   const offscreen = document.createElement('canvas');
-  offscreen.width = 1920;
-  offscreen.height = 1080;
+  offscreen.width = 1920 * scale;
+  offscreen.height = 1080 * scale;
   const ctx = offscreen.getContext('2d');
   if (!ctx) return '';
+
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
 
   renderPhotoBoothScene(
     ctx,
