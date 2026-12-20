@@ -7,10 +7,28 @@ export type CharacterId =
   | 'daddy'
   | 'suzy'
   | 'pedro'
+  | 'rebecca'
+  | 'danny'
+  | 'candy'
+  | 'emily'
+  | 'zoe'
+  | 'grandpa'
   | 'ai_teddy'
   | 'ai_dino';
 
-export type SelectableCharacterId = 'peppa' | 'george' | 'mummy' | 'daddy' | 'suzy' | 'pedro';
+export type SelectableCharacterId =
+  | 'peppa'
+  | 'george'
+  | 'mummy'
+  | 'daddy'
+  | 'suzy'
+  | 'pedro'
+  | 'rebecca'
+  | 'danny'
+  | 'candy'
+  | 'emily'
+  | 'zoe'
+  | 'grandpa';
 
 export type GamePhase =
   | 'BOOT_CAMERA'

@@ -28,8 +28,8 @@ import { createEmptyLaneFrame, MouseSimInput, MoveNetService } from './vision/Mo
 
 const STAGE_W = 1920;
 const STAGE_H = 1080;
-const MAX_BACKING_W = 7680; // Native 8K ceiling
-const MAX_BACKING_H = 4320;
+const MAX_BACKING_W = 3840; // Smooth 60 FPS up to native 4K (scales cleanly to 8K displays)
+const MAX_BACKING_H = 2160;
 
 function bgmForMinigame(id: MinigameId): BgmTrack {
   switch (id) {
@@ -109,11 +109,11 @@ export default function App() {
       const nextScale = Math.min(vw / STAGE_W, vh / STAGE_H);
       setStageScale(nextScale);
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 4);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const physicalW = Math.round(STAGE_W * nextScale * dpr);
       const physicalH = Math.round(STAGE_H * nextScale * dpr);
 
-      // Keep minimum 1920x1080 crispness, scale natively up to 4K (3840x2160) & 8K (7680x4320)
+      // Keep crisp 1080p-4K backing store while maintaining smooth 60 FPS on Retina/4K/8K screens
       const targetW = Math.min(MAX_BACKING_W, Math.max(STAGE_W, physicalW));
       const targetH = Math.min(MAX_BACKING_H, Math.max(STAGE_H, physicalH));
       setCanvasBacking((prev) =>
@@ -530,7 +530,7 @@ export default function App() {
       const scaleY = canvas.height / STAGE_H;
       ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
+      ctx.imageSmoothingQuality = 'medium';
       ctx.clearRect(0, 0, STAGE_W, STAGE_H);
 
       const latestState = useGameStore.getState();

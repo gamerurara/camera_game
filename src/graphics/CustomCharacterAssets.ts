@@ -15,6 +15,12 @@ const ALL_CHARACTER_IDS: CharacterId[] = [
   'daddy',
   'suzy',
   'pedro',
+  'rebecca',
+  'danny',
+  'candy',
+  'emily',
+  'zoe',
+  'grandpa',
   'ai_teddy',
   'ai_dino',
 ];

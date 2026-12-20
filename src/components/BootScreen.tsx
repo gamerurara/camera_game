@@ -34,17 +34,17 @@ export const BootScreen: React.FC<BootScreenProps> = ({
           最多 4 人同屏站位，挥手扫脸趣味变身，畅玩洗餐盘、摊煎饼、切水果、干饭、跳泥坑、放烟花 6 大派对关卡！
         </p>
 
-        {/* Character Showcase Strip */}
-        <div className="mt-6 flex items-center justify-center gap-3 sm:gap-5 flex-wrap">
+        {/* Character Showcase Strip (12 Selectable Face-Change Characters) */}
+        <div className="mt-5 grid grid-cols-6 gap-x-3 gap-y-3 max-w-3xl mx-auto">
           {SELECTABLE_CHARACTER_IDS.map((charId, idx) => (
             <div key={charId} className="flex flex-col items-center gap-1">
               <div
                 className="animate-gentle-hop"
-                style={{ animationDelay: `${idx * 0.14}s` }}
+                style={{ animationDelay: `${(idx % 6) * 0.12}s` }}
               >
-                <CharacterAvatarSVG characterId={charId} size={80} />
+                <CharacterAvatarSVG characterId={charId} size={64} />
               </div>
-              <span className="text-sm font-extrabold text-slate-700">
+              <span className="text-xs sm:text-sm font-extrabold text-slate-700 whitespace-nowrap">
                 {CHARACTERS[charId].name}
               </span>
             </div>

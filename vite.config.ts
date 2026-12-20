@@ -10,7 +10,12 @@ const rootDir = import.meta.dirname;
 const mediapipePoseShim = path.resolve(rootDir, 'src/shims/mediapipe-pose.ts');
 
 function ensureLocalHttpsCert(): {key: Buffer; cert: Buffer} | undefined {
-  if (process.env.DISABLE_HTTPS === 'true') {
+  if (
+    process.env.DISABLE_HTTPS === 'true' ||
+    process.env.DISABLE_HMR === 'true' ||
+    Boolean(process.env.APP_URL) ||
+    Boolean(process.env.K_SERVICE)
+  ) {
     return undefined;
   }
 
